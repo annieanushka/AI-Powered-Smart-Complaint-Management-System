@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ComplaintIQ - Role Based Complaint Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <div class="bg-orb orb-one"></div>
+  <div class="bg-orb orb-two"></div>
+  <div class="bg-orb orb-three"></div>
+  <div class="bg-grid"></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="screen active" id="loginScreen">
+    <div class="login-shell">
+      <section class="hero-panel glass-card">
+        <div class="hero-ambient" aria-hidden="true">
+          <span class="ambient-streak streak-one"></span>
+          <span class="ambient-streak streak-two"></span>
+          <span class="ambient-glow glow-one"></span>
+          <span class="ambient-glow glow-two"></span>
+        </div>
+        <div class="hero-content">
+          <div class="panel-kicker">Smart Complaint Desk</div>
+          <h1>Complaint<span>IQ</span></h1>
+          <p class="hero-copy">An intelligent workspace built to streamline complaint reporting, routing, and resolution across your institution.</p>
+        </div>
+      </section>
+
+      <section class="login-card glass-card">
+        <h2>Sign in</h2>
+
+        <div class="role-tabs">
+          <button class="role-tab active" onclick="setRole('student', event)">Student</button>
+          <button class="role-tab" onclick="setRole('staff', event)">Staff</button>
+          <button class="role-tab" onclick="setRole('admin', event)">Admin</button>
+        </div>
+
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <input type="text" id="loginEmail" placeholder="Enter your email address" autocomplete="off">
+          <span class="input-hint" id="roleHint">Use your registered student email address.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPass">Password</label>
+          <div class="password-field">
+            <input type="password" id="loginPass" placeholder="Enter password" autocomplete="off">
+            <button type="button" class="password-toggle" id="passwordToggle" onclick="togglePasswordVisibility()">Show</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-full" onclick="doLogin()">Sign In</button>
+
+        <div class="login-footnote">
+          Authorized access for students, staff, and administrators.
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="screen" id="studentScreen">
+    <nav class="glass-nav">
+      <div class="logo">Complaint<span>IQ</span></div>
+      <div class="nav-actions">
+        <span class="badge">Student</span>
+        <button class="btn btn-primary" onclick="showScreen('submitScreen')">New Complaint</button>
+        <button class="btn btn-ghost" onclick="showScreen('trackScreen')">Track</button>
+        <button class="btn btn-ghost" onclick="logout()">Logout</button>
+      </div>
+    </nav>
+
+    <div class="dash-body">
+        <div class="dash-header">
+        <div>
+          <div class="panel-kicker">Student Workspace</div>
+          <h2>Student Dashboard</h2>
+          <p>Submit complaints, review assignments, and stay updated on every request.</p>
+        </div>
+
+        <div class="header-panel glass-card">
+          <span class="header-label">Quick Access</span>
+          <strong>Create and track complaints from a single dashboard.</strong>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card blue glass-card">
+          <div class="stat-label">Submitted</div>
+          <div class="stat-value" id="studentTotal">0</div>
+        </div>
+        <div class="stat-card amber glass-card">
+          <div class="stat-label">In Progress</div>
+          <div class="stat-value" id="studentProgress">0</div>
+        </div>
+        <div class="stat-card green glass-card">
+          <div class="stat-label">Resolved</div>
+          <div class="stat-value" id="studentResolved">0</div>
+        </div>
+        <div class="stat-card red glass-card">
+          <div class="stat-label">Open</div>
+          <div class="stat-value" id="studentOpen">0</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h3>My Complaints</h3>
+        <p class="section-copy">A live table of all complaints submitted from your account.</p>
+      </div>
+
+      <div class="table-wrap glass-card">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Department</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Assigned To</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="studentTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="submitScreen">
+    <nav class="glass-nav">
+      <div class="logo">Complaint<span>IQ</span></div>
+      <div class="nav-actions">
+        <span class="badge">Student</span>
+        <button class="btn btn-ghost" onclick="showScreen('studentScreen')">&lt;- Back</button>
+        <button class="btn btn-ghost" onclick="logout()">Logout</button>
+      </div>
+    </nav>
+
+    <div class="dash-body submit-shell">
+      <div class="form-card glass-card">
+        <div class="panel-kicker">New Complaint</div>
+        <h2 class="form-title">Submit a request</h2>
+        <p class="form-sub">AI suggests category and priority from your complaint details before the admin assigns it to staff.</p>
+
+        <div class="form-group">
+          <label for="cTitle">Complaint Title</label>
+          <input type="text" id="cTitle" placeholder="Brief title" oninput="aiPreview()">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cDept">Department</label>
+            <select id="cDept"></select>
+          </div>
+
+          <div class="form-group">
+            <label for="cRoll">Roll Number</label>
+            <input type="text" id="cRoll" placeholder="e.g. 24WH5A0504">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cDesc">Description</label>
+          <textarea id="cDesc" placeholder="Describe the issue..." oninput="aiPreview()"></textarea>
+        </div>
+
+        <div class="ai-preview" id="aiPreview">
+          <div class="ai-preview-head">AI Auto Detection</div>
+          <div class="ai-tags" id="aiTags"></div>
+        </div>
+
+        <div class="submit-actions">
+          <button class="btn btn-primary btn-full" onclick="submitComplaint()">Submit Complaint</button>
+        </div>
+
+        <div class="success-msg" id="successMsg">
+          <div class="success-icon">Success</div>
+          <div class="success-title">Complaint Submitted</div>
+          <div class="success-sub">ID: <span id="newId"></span></div>
+        </div>
+      </div>
+
+      <aside class="side-panel glass-card">
+        <div class="panel-kicker">Submission Tips</div>
+        <h3>What makes a good request</h3>
+        <div class="tip-list">
+          <div class="tip-item">
+            <span class="tip-index">01</span>
+            <p>Keep the title short and specific so the issue is understood quickly.</p>
+          </div>
+          <div class="tip-item">
+            <span class="tip-index">02</span>
+            <p>Choose the department that best matches the complaint category.</p>
+          </div>
+          <div class="tip-item">
+            <span class="tip-index">03</span>
+            <p>Include urgency and relevant details in the description for faster resolution.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="screen" id="trackScreen">
+    <nav class="glass-nav">
+      <div class="logo">Complaint<span>IQ</span></div>
+      <div class="nav-actions">
+        <span class="badge">Student</span>
+        <button class="btn btn-ghost" onclick="showScreen('studentScreen')">&lt;- Back</button>
+        <button class="btn btn-ghost" onclick="logout()">Logout</button>
+      </div>
+    </nav>
+
+    <div class="dash-body">
+      <div class="dash-header">
+        <div>
+          <div class="panel-kicker">Tracking Desk</div>
+          <h2>Track Complaint</h2>
+          <p>Search by complaint ID to see the latest status, assignment details, and overall progress.</p>
+        </div>
+      </div>
+
+      <div class="track-shell glass-card">
+        <div class="form-group track-field">
+          <label for="trackId">Enter Complaint ID</label>
+          <input type="text" id="trackId" placeholder="Paste your complaint ID">
+        </div>
+
+        <button class="btn btn-primary track-button" onclick="trackComplaint()">Track</button>
+      </div>
+
+      <div id="timeline" class="timeline-panel glass-card">
+        <p>Tracking details will appear here.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="staffScreen">
+    <nav class="glass-nav">
+      <div class="logo">Complaint<span>IQ</span></div>
+      <div class="nav-actions">
+        <span class="badge">Staff</span>
+        <button class="btn btn-ghost" onclick="logout()">Logout</button>
+      </div>
+    </nav>
+
+    <div class="dash-body">
+      <div class="dash-header">
+        <div>
+          <div class="panel-kicker">Resolution Desk</div>
+          <h2>Staff Dashboard</h2>
+          <p id="staffSubtitle">Resolve complaints assigned to you.</p>
+        </div>
+
+        <div class="header-panel glass-card">
+          <span class="header-label">Team Workflow</span>
+          <strong>Update statuses as work moves from open to resolved.</strong>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card blue glass-card">
+          <div class="stat-label">Assigned</div>
+          <div class="stat-value" id="staffTotal">0</div>
+        </div>
+        <div class="stat-card amber glass-card">
+          <div class="stat-label">In Progress</div>
+          <div class="stat-value" id="staffProgress">0</div>
+        </div>
+        <div class="stat-card green glass-card">
+          <div class="stat-label">Resolved</div>
+          <div class="stat-value" id="staffResolved">0</div>
+        </div>
+        <div class="stat-card red glass-card">
+          <div class="stat-label">Open</div>
+          <div class="stat-value" id="staffOpen">0</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h3>Assigned Complaints</h3>
+        <p class="section-copy">Complaints routed to your staff account appear here.</p>
+      </div>
+
+      <div class="table-wrap glass-card">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Student</th>
+              <th>Title</th>
+              <th>Department</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Update</th>
+            </tr>
+          </thead>
+          <tbody id="staffTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="adminScreen">
+    <nav class="glass-nav">
+      <div class="logo">Complaint<span>IQ</span></div>
+      <div class="nav-actions">
+        <span class="badge">Admin</span>
+        <button class="btn btn-ghost" onclick="logout()">Logout</button>
+      </div>
+    </nav>
+
+    <div class="dash-body">
+      <div class="dash-header">
+        <div>
+          <div class="panel-kicker">Operations Center</div>
+          <h2>Admin Dashboard</h2>
+          <p>Manage assignments, route complaints to departments, and monitor complaint flow across the system.</p>
+        </div>
+
+        <div class="header-panel glass-card">
+          <span class="header-label">Oversight</span>
+          <strong>Department allocation and staff assignment in one control panel.</strong>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card blue glass-card">
+          <div class="stat-label">All Complaints</div>
+          <div class="stat-value" id="adminTotal">0</div>
+        </div>
+        <div class="stat-card amber glass-card">
+          <div class="stat-label">In Progress</div>
+          <div class="stat-value" id="adminProgress">0</div>
+        </div>
+        <div class="stat-card green glass-card">
+          <div class="stat-label">Resolved</div>
+          <div class="stat-value" id="adminResolved">0</div>
+        </div>
+        <div class="stat-card red glass-card">
+          <div class="stat-label">Pending</div>
+          <div class="stat-value" id="adminOpen">0</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h3>System Complaints</h3>
+        <p class="section-copy">Review, assign, and update every complaint from a single workspace.</p>
+      </div>
+
+      <div class="table-wrap glass-card">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Student</th>
+              <th>Title</th>
+              <th>Department</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Assign Dept</th>
+              <th>Assign Staff</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/script.js"></script>
+</body>
+</html>
